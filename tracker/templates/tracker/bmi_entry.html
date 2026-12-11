@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wees Fit — Biometric Calibration & Performance Architect</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & THEME SYSTEM
+       ========================================================================== */
+    :root {
+      --wf-primary: #4f46e5;
+      --wf-primary-hover: #4338ca;
+      --wf-primary-soft: rgba(79, 70, 229, 0.1);
+      --wf-secondary: #0ea5e9;
+      --wf-secondary-soft: rgba(14, 165, 233, 0.12);
+      --wf-emerald: #10b981;
+      --wf-emerald-soft: rgba(16, 185, 129, 0.12);
+      --wf-amber: #f59e0b;
+      --wf-amber-soft: rgba(245, 158, 11, 0.14);
+      --wf-rose: #ef4444;
+      --wf-rose-soft: rgba(239, 68, 68, 0.12);
+
+      --wf-bg: #f4f7fb;
+      --wf-surface: #ffffff;
+      --wf-surface-subtle: #f8fafc;
+      --wf-surface-elevated: #ffffff;
+      --wf-ink: #0f172a;
+      --wf-ink-secondary: #334155;
+      --wf-muted: #64748b;
+      --wf-border: rgba(15, 23, 42, 0.09);
+      --wf-border-strong: rgba(15, 23, 42, 0.16);
+      --wf-input-bg: #ffffff;
+
+      --wf-radius-xl: 28px;
+      --wf-radius-lg: 20px;
+      --wf-radius-md: 14px;
+      --wf-radius-sm: 10px;
+
+      --wf-shadow-sm: 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+      --wf-shadow-md: 0 16px 32px -8px rgba(15, 23, 42, 0.07), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+      --wf-shadow-lg: 0 28px 50px -12px rgba(15, 23, 42, 0.12);
+      --wf-transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="dark"] {
+      --wf-primary: #6366f1;
+      --wf-primary-hover: #818cf8;
+      --wf-primary-soft: rgba(99, 102, 241, 0.18);
+      --wf-secondary: #38bdf8;
+      --wf-secondary-soft: rgba(56, 189, 248, 0.16);
+      --wf-emerald: #34d399;
+      --wf-emerald-soft: rgba(52, 211, 153, 0.16);
+      --wf-amber: #fbbf24;
+      --wf-amber-soft: rgba(251, 191, 36, 0.16);
+      --wf-rose: #f87171;
+      --wf-rose-soft: rgba(248, 113, 113, 0.16);
+
+      --wf-bg: #070b14;
+      --wf-surface: #0f172a;
+      --wf-surface-subtle: #131d33;
+      --wf-surface-elevated: #162038;
+      --wf-ink: #f8fafc;
+      --wf-ink-secondary: #cbd5e1;
+      --wf-muted: #94a3b8;
+      --wf-border: rgba(148, 163, 184, 0.14);
+      --wf-border-strong: rgba(148, 163, 184, 0.24);
+      --wf-input-bg: #0b1222;
+
+      --wf-shadow-sm: 0 4px 12px -2px rgba(0, 0, 0, 0.35);
+      --wf-shadow-md: 0 18px 36px -8px rgba(0, 0, 0, 0.45);
+      --wf-shadow-lg: 0 28px 56px -12px rgba(0, 0, 0, 0.6);
+    }
+
+    /* ==========================================================================
+       2. GLOBAL & LAYOUT FOUNDATION
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--wf-bg);
+      background-image:
+        radial-gradient(circle at 8% 6%, rgba(79, 70, 229, 0.12), transparent 36%),
+        radial-gradient(circle at 92% 10%, rgba(14, 165, 233, 0.11), transparent 38%),
+        radial-gradient(circle at 50% 96%, rgba(16, 185, 129, 0.08), transparent 40%);
+      color: var(--wf-ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       3. TOP NAVIGATION HEADER
+       ========================================================================== */
+    .topbar {
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(255, 255, 255, 0.78);
+      border-bottom: 1px solid var(--wf-border);
+      position: sticky;
+      top: 0;
+      z-index: 1030;
+    }
+
+    [data-theme="dark"] .topbar {
+      background: rgba(15, 23, 42, 0.82);
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+    }
+
+    .brand-emblem {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+      box-shadow: 0 8px 18px -4px rgba(79, 70, 229, 0.45);
+    }
+
+    .brand-wordmark {
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.6px;
+      background: linear-gradient(135deg, var(--wf-primary), var(--wf-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.38rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--wf-primary-soft);
+      color: var(--wf-primary);
+      border: 1px solid rgba(79, 70, 229, 0.18);
+    }
+
+    .icon-action-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--wf-border);
+      background: var(--wf-surface);
+      color: var(--wf-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--wf-transition);
+    }
+
+    .icon-action-btn:hover {
+      border-color: var(--wf-primary);
+      color: var(--wf-primary);
+      transform: translateY(-1px);
+    }
+
+    /* ==========================================================================
+       4. MAIN CARDS & SECTION CONTAINERS
+       ========================================================================== */
+    .architect-card {
+      background: var(--wf-surface);
+      border: 1px solid var(--wf-border);
+      border-radius: var(--wf-radius-xl);
+      box-shadow: var(--wf-shadow-md);
+      transition: var(--wf-transition);
+    }
+
+    .sub-panel {
+      background: var(--wf-surface-subtle);
+      border: 1px solid var(--wf-border);
+      border-radius: var(--wf-radius-lg);
+      padding: 1.25rem;
+    }
+
+    .section-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--wf-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .section-divider {
+      height: 1px;
+      background: var(--wf-border);
+      margin: 1.75rem 0;
+    }
+
+    /* ==========================================================================
+       5. UNIT TOGGLE & PRESET CHIPS
+       ========================================================================== */
+    .unit-switcher {
+      display: inline-flex;
+      background: var(--wf-surface-subtle);
+      border: 1px solid var(--wf-border);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .unit-btn {
+      border: none;
+      background: transparent;
+      color: var(--wf-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.42rem 0.95rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: var(--wf-transition);
+    }
+
+    .unit-btn.active {
+      background: var(--wf-primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.45);
+    }
+
+    .preset-chip {
+      border: 1px solid var(--wf-border);
+      background: var(--wf-surface-subtle);
+      color: var(--wf-ink-secondary);
+      border-radius: 999px;
+      padding: 0.36rem 0.82rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: var(--wf-transition);
+    }
+
+    .preset-chip:hover {
+      border-color: var(--wf-primary);
+      color: var(--wf-primary);
+      background: var(--wf-primary-soft);
+      transform: translateY(-1px);
+    }
+
+    /* ==========================================================================
+       6. BIOMETRIC INPUT BOXES & RANGE SLIDERS
+       ========================================================================== */
+    .metric-input-card {
+      background: var(--wf-surface-subtle);
+      border: 1.5px solid var(--wf-border);
+      border-radius: var(--wf-radius-lg);
+      padding: 1.15rem 1.25rem;
+      transition: var(--wf-transition);
+    }
+
+    .metric-input-card:focus-within {
+      border-color: var(--wf-primary);
+      background: var(--wf-surface);
+      box-shadow: 0 0 0 4px var(--wf-primary-soft);
+    }
+
+    .metric-input-card.is-invalid {
+      border-color: var(--wf-rose);
+      box-shadow: 0 0 0 4px var(--wf-rose-soft);
+    }
+
+    .wf-number-input {
+      background: var(--wf-input-bg);
+      border: 1px solid var(--wf-border-strong);
+      color: var(--wf-ink);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 1.35rem;
+      border-radius: var(--wf-radius-sm);
+      padding: 0.55rem 0.85rem;
+      width: 100%;
+      transition: var(--wf-transition);
+    }
+
+    .wf-number-input:focus {
+      outline: none;
+      border-color: var(--wf-primary);
+    }
+
+    .wf-select {
+      background-color: var(--wf-input-bg);
+      border: 1px solid var(--wf-border-strong);
+      color: var(--wf-ink);
+      font-weight: 600;
+      border-radius: var(--wf-radius-sm);
+      padding: 0.65rem 0.9rem;
+    }
+
+    .wf-select:focus {
+      border-color: var(--wf-primary);
+      box-shadow: 0 0 0 4px var(--wf-primary-soft);
+      background-color: var(--wf-input-bg);
+      color: var(--wf-ink);
+    }
+
+    .wf-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(100, 116, 139, 0.22);
+      outline: none;
+      margin-top: 0.75rem;
+    }
+
+    .wf-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--wf-primary);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.5);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .wf-range::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    .wf-range::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--wf-primary);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.5);
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       7. SEX SEGMENTED CONTROL & RADIO SELECTION CARDS
+       ========================================================================== */
+    .sex-toggle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+
+    .sex-option {
+      border: 1.5px solid var(--wf-border);
+      background: var(--wf-input-bg);
+      color: var(--wf-ink-secondary);
+      border-radius: var(--wf-radius-sm);
+      padding: 0.62rem 0.85rem;
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      cursor: pointer;
+      transition: var(--wf-transition);
+    }
+
+    .sex-option.active {
+      border-color: var(--wf-primary);
+      background: var(--wf-primary-soft);
+      color: var(--wf-primary);
+    }
+
+    .choice-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+
+    .choice-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+    }
+
+    .choice-card {
+      border: 1.5px solid var(--wf-border);
+      background: var(--wf-surface-subtle);
+      border-radius: var(--wf-radius-md);
+      padding: 0.9rem 1rem;
+      cursor: pointer;
+      text-align: left;
+      position: relative;
+      transition: var(--wf-transition);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .choice-card:hover {
+      border-color: var(--wf-primary);
+      transform: translateY(-2px);
+    }
+
+    .choice-card.active {
+      border-color: var(--wf-primary);
+      background: var(--wf-primary-soft);
+      box-shadow: 0 8px 20px -6px rgba(79, 70, 229, 0.25);
+    }
+
+    .choice-card .choice-check {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid var(--wf-border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      color: transparent;
+      transition: var(--wf-transition);
+    }
+
+    .choice-card.active .choice-check {
+      background: var(--wf-primary);
+      border-color: var(--wf-primary);
+      color: #ffffff;
+    }
+
+    .choice-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--wf-ink);
+      margin-bottom: 0.2rem;
+      padding-right: 1.4rem;
+    }
+
+    .choice-sub {
+      font-size: 0.76rem;
+      color: var(--wf-muted);
+      line-height: 1.35;
+    }
+
+    .choice-tag {
+      display: inline-block;
+      margin-top: 0.55rem;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--wf-ink-secondary);
+      align-self: flex-start;
+    }
+
+    [data-theme="dark"] .choice-tag {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .choice-card.active .choice-tag {
+      background: var(--wf-primary);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       8. LIVE TELEMETRY PANEL (RIGHT COLUMN)
+       ========================================================================== */
+    .telemetry-sticky {
+      position: sticky;
+      top: 86px;
+    }
+
+    .bmi-hero-box {
+      background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: var(--wf-radius-lg);
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bmi-hero-box::after {
+      content: "";
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 150px;
+      height: 150px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.35), transparent 70%);
+      pointer-events: none;
+    }
+
+    .bmi-spectrum {
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        #38bdf8 0%,
+        #38bdf8 22%,
+        #10b981 22%,
+        #10b981 52%,
+        #f59e0b 52%,
+        #f59e0b 76%,
+        #ef4444 76%,
+        #ef4444 100%
+      );
+      position: relative;
+      margin: 1rem 0 0.45rem;
+    }
+
+    .bmi-marker {
+      position: absolute;
+      top: 50%;
+      left: 38%;
+      transform: translate(-50%, -50%);
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3.5px solid #0f172a;
+      box-shadow: 0 0 0 2px #ffffff, 0 4px 10px rgba(0, 0, 0, 0.45);
+      transition: left 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .kpi-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+
+    .kpi-mini-card {
+      background: var(--wf-surface-subtle);
+      border: 1px solid var(--wf-border);
+      border-radius: var(--wf-radius-md);
+      padding: 0.95rem 1rem;
+    }
+
+    .macro-bar-track {
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: rgba(100, 116, 139, 0.16);
+      gap: 2px;
+    }
+
+    .macro-seg-p {
+      background: #10b981;
+      transition: width 0.25s ease;
+    }
+
+    .macro-seg-c {
+      background: #6366f1;
+      transition: width 0.25s ease;
+    }
+
+    .macro-seg-f {
+      background: #f59e0b;
+      transition: width 0.25s ease;
+    }
+
+    /* ==========================================================================
+       9. PRIMARY CTA BUTTON & ACCORDION
+       ========================================================================== */
+    .btn-launch {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 0.95rem 1.75rem;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.2px;
+      box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.45);
+      transition: var(--wf-transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+
+    [data-theme="dark"] .btn-launch {
+      background: linear-gradient(135deg, #4f46e5 0%, #0284c7 100%);
+      box-shadow: 0 14px 28px -8px rgba(79, 70, 229, 0.55);
+    }
+
+    .btn-launch:hover {
+      background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
+      color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 18px 34px -8px rgba(79, 70, 229, 0.5);
+    }
+
+    .btn-launch:active {
+      transform: translateY(0);
+    }
+
+    .advanced-toggle {
+      background: transparent;
+      border: 1px dashed var(--wf-border-strong);
+      color: var(--wf-ink-secondary);
+      border-radius: var(--wf-radius-md);
+      padding: 0.7rem 1rem;
+      width: 100%;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: var(--wf-transition);
+    }
+
+    .advanced-toggle:hover {
+      border-color: var(--wf-primary);
+      color: var(--wf-primary);
+      background: var(--wf-primary-soft);
+    }
+
+    /* ==========================================================================
+       10. RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 991.98px) {
+      .telemetry-sticky {
+        position: static;
+      }
+    }
+
+    @media (max-width: 575.98px) {
+      .choice-grid-3,
+      .choice-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       STICKY TOPBAR
+       ======================================================================== -->
+  <header class="topbar py-2">
+    <div class="container d-flex align-items-center justify-content-between gap-2">
+      <a href="{% url 'bmi_entry' %}" class="brand-logo">
+        <span class="brand-emblem">W</span>
+        <div>
+          <span class="brand-wordmark d-block lh-1">WEES FIT</span>
+          <span class="text-muted" style="font-size: 0.68rem; font-weight: 600;">Performance Telemetry Engine</span>
+        </div>
+      </a>
+
+      <div class="d-flex align-items-center gap-2">
+        <span class="step-pill d-none d-sm-inline-flex">
+          <i class="bi bi-cpu"></i> Step 1 of 2 · Biometric Calibration
+        </span>
+
+        <button
+          type="button"
+          class="icon-action-btn"
+          id="openGuideBtn"
+          data-bs-toggle="modal"
+          data-bs-target="#methodologyModal"
+          title="How Wees Fit calculates your targets"
+          aria-label="Calculation methodology"
+        >
+          <i class="bi bi-info-circle"></i>
+        </button>
+
+        <button
+          type="button"
+          class="icon-action-btn"
+          id="themeToggleBtn"
+          title="Switch Light / Dark theme"
+          aria-label="Toggle color theme"
+        >
+          <i class="bi bi-moon-stars" id="themeIcon"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN CALIBRATION WORKSPACE
+       ======================================================================== -->
+  <main class="py-4 py-lg-5">
+    <div class="container">
+      <!-- Page Intro Header -->
+      <div class="row align-items-end justify-content-between g-3 mb-4">
+        <div class="col-lg-8">
+          <div class="section-eyebrow mb-2">
+            <i class="bi bi-activity"></i> Mandatory Baseline Calibration
+          </div>
+          <h1 class="h2 fw-bold mb-2" style="letter-spacing: -0.7px;">
+            Enter Your Biometrics to Unlock Your Personalized Dashboard
+          </h1>
+          <p class="text-muted mb-0">
+            Adjust your height, weight, age, activity level, and primary training objective. Live telemetry on the right previews your exact BMI, daily calorie and macro targets, hydration baseline, and matched workout split before generating your dashboard.
+          </p>
+        </div>
+
+        <div class="col-lg-4 text-lg-end">
+          <div class="unit-switcher" role="group" aria-label="Measurement units">
+            <button type="button" class="unit-btn active" id="unitMetricBtn" data-unit="metric">
+              Metric (cm / kg)
+            </button>
+            <button type="button" class="unit-btn" id="unitImperialBtn" data-unit="imperial">
+              Imperial (ft·in / lbs)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Server Validation Error Banner -->
+      {% if error %}
+      <div class="alert alert-danger border-0 rounded-4 shadow-sm d-flex align-items-center gap-2 mb-4" role="alert">
+        <i class="bi bi-exclamation-octagon-fill fs-5"></i>
+        <div>
+          <strong>Calibration Error:</strong> {{ error }}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Client Validation Alert (Hidden by Default) -->
+      <div id="clientErrorAlert" class="alert alert-danger border-0 rounded-4 shadow-sm d-none align-items-center gap-2 mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+        <div id="clientErrorText">Please verify your height, weight, and age values.</div>
+      </div>
+
+      <div class="row g-4 align-items-start">
+        <!-- ==================================================================
+             LEFT COLUMN: INTERACTIVE BIOMETRIC FORM
+             ================================================================== -->
+        <div class="col-lg-7">
+          <div class="architect-card p-4 p-md-5">
+            <!-- Quick Profile Presets -->
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+              <span class="small fw-bold text-muted">
+                <i class="bi bi-lightning-charge-fill text-warning me-1"></i> Quick Sample Profiles:
+              </span>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="preset-chip" data-preset="cut">
+                  <i class="bi bi-fire text-danger"></i> Lean Cut (175cm · 84kg)
+                </button>
+                <button type="button" class="preset-chip" data-preset="recomp">
+                  <i class="bi bi-sliders text-primary"></i> Recomp (175cm · 72kg)
+                </button>
+                <button type="button" class="preset-chip" data-preset="bulk">
+                  <i class="bi bi-graph-up-arrow text-success"></i> Lean Bulk (178cm · 62kg)
+                </button>
+              </div>
+            </div>
+
+            <form method="post" id="biometricForm" novalidate>
+              {% csrf_token %}
+
+              <!-- Hidden canonical select synced with visual cards -->
+              <select name="sex" id="id_sex" class="d-none">
+                <option value="male" selected>Male</option>
+                <option value="female">Female</option>
+              </select>
+
+              <!-- SECTION 1: HEIGHT & WEIGHT -->
+              <div class="section-eyebrow mb-3">
+                <i class="bi bi-rulers"></i> 01 · Anthropometrics
+              </div>
+
+              <!-- Metric Inputs (Canonical inputs submitted to Django) -->
+              <div id="metricInputsRow" class="row g-3 mb-3">
+                <div class="col-sm-6">
+                  <div class="metric-input-card" id="heightCard">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <label for="id_height_cm" class="form-label fw-bold mb-0 small">Height (cm)</label>
+                      <span class="badge bg-primary bg-opacity-10 text-primary font-mono-num" id="heightFtPreview">5' 8.9"</span>
+                    </div>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min="80"
+                      max="260"
+                      name="height_cm"
+                      id="id_height_cm"
+                      class="wf-number-input"
+                      value="175"
+                      placeholder="175"
+                      required
+                    />
+                    <input
+                      type="range"
+                      class="wf-range"
+                      id="heightSlider"
+                      min="120"
+                      max="225"
+                      step="0.5"
+                      value="175"
+                      aria-label="Height slider in centimeters"
+                    />
+                    <div class="d-flex justify-content-between text-muted mt-1" style="font-size: 0.7rem;">
+                      <span>120 cm</span>
+                      <span>175 cm</span>
+                      <span>225 cm</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-sm-6">
+                  <div class="metric-input-card" id="weightCard">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <label for="id_weight_kg" class="form-label fw-bold mb-0 small">Weight (kg)</label>
+                      <span class="badge bg-info bg-opacity-10 text-info font-mono-num" id="weightLbsPreview">158.7 lbs</span>
+                    </div>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min="25"
+                      max="300"
+                      name="weight_kg"
+                      id="id_weight_kg"
+                      class="wf-number-input"
+                      value="72"
+                      placeholder="72"
+                      required
+                    />
+                    <input
+                      type="range"
+                      class="wf-range"
+                      id="weightSlider"
+                      min="35"
+                      max="180"
+                      step="0.5"
+                      value="72"
+                      aria-label="Weight slider in kilograms"
+                    />
+                    <div class="d-flex justify-content-between text-muted mt-1" style="font-size: 0.7rem;">
+                      <span>35 kg</span>
+                      <span>105 kg</span>
+                      <span>180 kg</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Imperial Converter Row (Automatically syncs id_height_cm & id_weight_kg) -->
+              <div id="imperialInputsRow" class="row g-3 mb-3 d-none">
+                <div class="col-sm-6">
+                  <div class="metric-input-card">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <span class="form-label fw-bold mb-0 small">Height (ft & in)</span>
+                      <span class="badge bg-primary bg-opacity-10 text-primary font-mono-num" id="impCmBadge">175.0 cm</span>
+                    </div>
+                    <div class="row g-2">
+                      <div class="col-6">
+                        <div class="input-group">
+                          <input type="number" id="impFeet" class="wf-number-input" min="3" max="8" value="5" aria-label="Feet" />
+                        </div>
+                        <small class="text-muted" style="font-size: 0.7rem;">Feet (ft)</small>
+                      </div>
+                      <div class="col-6">
+                        <div class="input-group">
+                          <input type="number" id="impInches" class="wf-number-input" min="0" max="11.9" step="0.5" value="9" aria-label="Inches" />
+                        </div>
+                        <small class="text-muted" style="font-size: 0.7rem;">Inches (in)</small>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-sm-6">
+                  <div class="metric-input-card">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <label for="impLbs" class="form-label fw-bold mb-0 small">Weight (lbs)</label>
+                      <span class="badge bg-info bg-opacity-10 text-info font-mono-num" id="impKgBadge">72.0 kg</span>
+                    </div>
+                    <input type="number" id="impLbs" class="wf-number-input" min="60" max="660" step="0.5" value="158.7" />
+                    <small class="text-muted d-block mt-1" style="font-size: 0.7rem;">Auto-converts to kg on submit</small>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SECTION 2: AGE & BIOLOGICAL SEX -->
+              <div class="row g-3 mb-2">
+                <div class="col-sm-6">
+                  <div class="metric-input-card h-100" id="ageCard">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <label for="id_age" class="form-label fw-bold mb-0 small">Age (years)</label>
+                      <span class="text-muted small">10 – 100 yrs</span>
+                    </div>
+                    <input
+                      type="number"
+                      min="10"
+                      max="100"
+                      name="age"
+                      id="id_age"
+                      class="wf-number-input"
+                      value="22"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div class="col-sm-6">
+                  <div class="metric-input-card h-100">
+                    <label class="form-label fw-bold small mb-2 d-block">Biological Sex (BMR Formula)</label>
+                    <div class="sex-toggle-grid" role="group" aria-label="Biological sex">
+                      <button type="button" class="sex-option active" data-sex="male">
+                        <i class="bi bi-gender-male"></i> Male
+                      </button>
+                      <button type="button" class="sex-option" data-sex="female">
+                        <i class="bi bi-gender-female"></i> Female
+                      </button>
+                    </div>
+                    <small class="text-muted d-block mt-2" style="font-size: 0.71rem;">
+                      Used in Mifflin-St Jeor resting metabolic rate calculation.
+                    </small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section-divider"></div>
+
+              <!-- SECTION 3: WEEKLY ACTIVITY LEVEL -->
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="section-eyebrow">
+                  <i class="bi bi-lightning"></i> 02 · Weekly Activity Multiplier
+                </div>
+                <span class="badge bg-secondary bg-opacity-10 text-secondary font-mono-num" id="activityMultBadge">× 1.55 TDEE</span>
+              </div>
+
+              <select name="activity" id="id_activity" class="d-none">
+                <option value="sedentary">Sedentary</option>
+                <option value="light">Light</option>
+                <option value="moderate" selected>Moderate</option>
+                <option value="active">Active</option>
+              </select>
+
+              <div class="choice-grid-2 mb-2" id="activityCardsGroup">
+                <button type="button" class="choice-card" data-activity="sedentary" data-mult="1.20">
+                  <span class="choice-check"><i class="bi bi-check"></i></span>
+                  <div>
+                    <div class="choice-title">Sedentary</div>
+                    <div class="choice-sub">Desk job, under 5,000 daily steps, minimal structured training.</div>
+                  </div>
+                  <span class="choice-tag">1.20× Multiplier</span>
+                </button>
+
+                <button type="button" class="choice-card" data-activity="light" data-mult="1.375">
+                  <span class="choice-check"><i class="bi bi-check"></i></span>
+                  <div>
+                    <div class="choice-title">Lightly Active</div>
+                    <div class="choice-sub">1–3 gym or cardio sessions/week plus 5k–7.5k daily steps.</div>
+                  </div>
+                  <span class="choice-tag">1.375× Multiplier</span>
+                </button>
+
+                <button type="button" class="choice-card active" data-activity="moderate" data-mult="1.55">
+                  <span class="choice-check"><i class="bi bi-check"></i></span>
+                  <div>
+                    <div class="choice-title">Moderately Active</div>
+                    <div class="choice-sub">3–5 strength/conditioning workouts/week & active lifestyle.</div>
+                  </div>
+                  <span class="choice-tag">1.55× Multiplier</span>
+                </button>
+
+                <button type="button" class="choice-card" data-activity="active" data-mult="1.725">
+                  <span class="choice-check"><i class="bi bi-check"></i></span>
+                  <div>
+                    <div class="choice-title">Highly Active</div>
+                    <div class="choice-sub">6–7 intense sessions/week, sports training, or physical labor.</div>
+                  </div>
+                  <span class="choice-tag">1.725× Multiplier</span>
+                </button>
+              </div>
+
+              <div class="section-divider"></div>
+
+              <!-- SECTION 4: PRIMARY TRAINING OBJECTIVE -->
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="section-eyebrow">
+                  <i class="bi bi-bullseye"></i> 03 · Primary Training Objective
+                </div>
+                <span class="badge bg-primary bg-opacity-10 text-primary font-mono-num" id="goalDeltaBadge">0 kcal / day</span>
+              </div>
+
+              <select name="goal" id="id_goal" class="d-none">
+                <option value="lose">Fat Loss</option>
+                <option value="maintain" selected>Maintain & Recomp</option>
+                <option value="gain">Muscle Gain</option>
+              </select>
+
+              <div class="choice-grid-3 mb-4" id="goalCardsGroup">
+                <button type="button" class="choice-card" data-goal="lose" data-delta="-400">
+                  <span class="choice-check"><i class="bi bi-check"></i></span>
+                  <div>
+                    <div class="choice-title">Fat Loss</div>
+                    <div class="choice-sub">Controlled deficit with high protein to preserve lean mass.</div>
+                  </div>
+                  <span class="choice-tag">-400 kcal · ~0.5 kg/wk</span>
+                </button>
+
+                <button type="button" class="choice-card active" data-goal="maintain" data-delta="0">
+                  <span class="choice-check"><i class="bi bi-check"></i></span>
+                  <div>
+                    <div class="choice-title">Maintain & Recomp</div>
+                    <div class="choice-sub">Maintenance intake to build strength while tightening body composition.</div>
+                  </div>
+                  <span class="choice-tag">Maintenance · PPL</span>
+                </button>
+
+                <button type="button" class="choice-card" data-goal="gain" data-delta="+350">
+                  <span class="choice-check"><i class="bi bi-check"></i></span>
+                  <div>
+                    <div class="choice-title">Muscle Gain</div>
+                    <div class="choice-sub">Lean caloric surplus paired with progressive hypertrophy volume.</div>
+                  </div>
+                  <span class="choice-tag">+350 kcal · ~0.3 kg/wk</span>
+                </button>
+              </div>
+
+              <!-- OPTIONAL BODY COMPOSITION ESTIMATOR (CLIENT-SIDE HELPER) -->
+              <div class="mb-4">
+                <button
+                  type="button"
+                  class="advanced-toggle"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#optionalBodyComp"
+                  aria-expanded="false"
+                  aria-controls="optionalBodyComp"
+                >
+                  <span><i class="bi bi-sliders2 me-2"></i>Optional: Waist-to-Height Ratio & Ideal Weight Range Check</span>
+                  <i class="bi bi-chevron-down"></i>
+                </button>
+
+                <div class="collapse mt-3" id="optionalBodyComp">
+                  <div class="sub-panel">
+                    <div class="row g-3 align-items-center">
+                      <div class="col-sm-5">
+                        <label for="waistInput" class="form-label small fw-bold mb-1">Waist Circumference (cm)</label>
+                        <input type="number" id="waistInput" class="form-control rounded-3" min="45" max="180" step="0.5" placeholder="e.g. 80" />
+                      </div>
+                      <div class="col-sm-7">
+                        <div class="small text-muted fw-semibold">Waist-to-Height Ratio (WHtR)</div>
+                        <div class="fw-bold fs-6" id="whtrOutput">Enter waist cm to check central adiposity</div>
+                        <div class="text-muted" style="font-size: 0.74rem;">Healthy target is typically below 0.50 (waist less than half your height).</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SUBMIT CTA -->
+              <button type="submit" class="btn btn-launch w-100" id="submitBtn">
+                <span>Generate My Personalized Dashboard</span>
+                <i class="bi bi-arrow-right-circle-fill"></i>
+              </button>
+
+              <div class="text-center text-muted mt-3" style="font-size: 0.76rem;">
+                <i class="bi bi-shield-check text-success me-1"></i>
+                Instant server calibration · Recalculate or reset anytime from your dashboard.
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- ==================================================================
+             RIGHT COLUMN: REAL-TIME TELEMETRY & PREVIEW ENGINE
+             ================================================================== -->
+        <div class="col-lg-5">
+          <div class="telemetry-sticky">
+            <div class="architect-card p-4">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="section-eyebrow">
+                  <i class="bi bi-broadcast"></i> Live Telemetry Preview
+                </span>
+                <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2 py-1" style="font-size: 0.72rem;">
+                  <i class="bi bi-circle-fill me-1" style="font-size: 0.45rem;"></i> Real-Time Sync
+                </span>
+              </div>
+
+              <!-- Hero BMI Gauge Card -->
+              <div class="bmi-hero-box mb-3">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <div class="text-uppercase text-white-50 fw-bold" style="font-size: 0.72rem; letter-spacing: 0.08em;">
+                      Calculated Body Mass Index
+                    </div>
+                    <div class="display-4 fw-bold font-mono-num mt-1 mb-0" id="liveBmiValue">23.5</div>
+                  </div>
+                  <span class="badge rounded-pill px-3 py-2 fw-bold" id="liveBmiBadge" style="background: rgba(16, 185, 129, 0.2); color: #34d399;">
+                    Normal
+                  </span>
+                </div>
+
+                <!-- BMI Spectrum Bar -->
+                <div class="bmi-spectrum" aria-hidden="true">
+                  <div class="bmi-marker" id="liveBmiMarker"></div>
+                </div>
+                <div class="d-flex justify-content-between text-white-50 font-mono-num" style="font-size: 0.68rem;">
+                  <span>&lt;18.5 Under</span>
+                  <span>18.5–24.9 Normal</span>
+                  <span>25–29.9 Over</span>
+                  <span>30+</span>
+                </div>
+
+                <div class="mt-3 pt-2 border-top border-white border-opacity-10 d-flex justify-content-between align-items-center small">
+                  <span class="text-white-50">Healthy Weight Band:</span>
+                  <span class="fw-bold font-mono-num text-info" id="liveHealthyRange">56.7 – 76.3 kg</span>
+                </div>
+              </div>
+
+              <!-- 4 Core Telemetry KPIs -->
+              <div class="kpi-mini-grid mb-3">
+                <div class="kpi-mini-card">
+                  <div class="text-muted small fw-semibold">Daily Calorie Target</div>
+                  <div class="fs-4 fw-bold font-mono-num text-primary" id="liveCalories">2,718</div>
+                  <div class="text-muted" style="font-size: 0.72rem;" id="liveBmrTdee">BMR 1,754 · TDEE 2,718</div>
+                </div>
+
+                <div class="kpi-mini-card">
+                  <div class="text-muted small fw-semibold">Daily Protein Target</div>
+                  <div class="fs-4 fw-bold font-mono-num text-success" id="liveProtein">115 g</div>
+                  <div class="text-muted" style="font-size: 0.72rem;" id="liveProteinRatio">1.6 g / kg body weight</div>
+                </div>
+
+                <div class="kpi-mini-card">
+                  <div class="text-muted small fw-semibold">Daily Hydration</div>
+                  <div class="fs-4 fw-bold font-mono-num text-info" id="liveWater">2.52 L</div>
+                  <div class="text-muted" style="font-size: 0.72rem;">35 ml / kg baseline</div>
+                </div>
+
+                <div class="kpi-mini-card">
+                  <div class="text-muted small fw-semibold">6-Week Projection</div>
+                  <div class="fs-4 fw-bold font-mono-num" id="liveProjectedWeight">72.0 kg</div>
+                  <div class="text-muted" style="font-size: 0.72rem;" id="liveProjectedDelta">Steady recomp trajectory</div>
+                </div>
+              </div>
+
+              <!-- Daily Macro Architecture Bar -->
+              <div class="sub-panel mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="small fw-bold">Estimated Daily Macro Split</span>
+                  <span class="font-mono-num small text-muted" id="liveMacroKcal">2,718 kcal</span>
+                </div>
+                <div class="macro-bar-track mb-2">
+                  <div class="macro-seg-p" id="macroBarP" style="width: 22%;"></div>
+                  <div class="macro-seg-c" id="macroBarC" style="width: 53%;"></div>
+                  <div class="macro-seg-f" id="macroBarF" style="width: 25%;"></div>
+                </div>
+                <div class="d-flex justify-content-between small font-mono-num">
+                  <span><i class="bi bi-circle-fill text-success me-1" style="font-size: 0.55rem;"></i>P: <strong id="macroPGrams">115g</strong></span>
+                  <span><i class="bi bi-circle-fill text-primary me-1" style="font-size: 0.55rem;"></i>C: <strong id="macroCGrams">394g</strong></span>
+                  <span><i class="bi bi-circle-fill text-warning me-1" style="font-size: 0.55rem;"></i>F: <strong id="macroFGrams">75g</strong></span>
+                </div>
+              </div>
+
+              <!-- Auto-Selected Workout Split Preview -->
+              <div class="sub-panel">
+                <div class="d-flex align-items-center justify-content-between mb-1">
+                  <span class="section-eyebrow"><i class="bi bi-calendar2-week"></i> Matched Workout Split</span>
+                  <span class="badge bg-primary bg-opacity-10 text-primary" id="liveSplitFreq">3–6 Days/Wk</span>
+                </div>
+                <div class="fw-bold fs-6 mb-1" id="liveSplitName">Push / Pull / Legs (PPL)</div>
+                <p class="text-muted small mb-0" id="liveSplitDesc">
+                  Balanced push, pull, and lower-body sessions tailored to your current BMI and maintenance/recomp goal.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       METHODOLOGY MODAL
+       ======================================================================== -->
+  <div class="modal fade" id="methodologyModal" tabindex="-1" aria-labelledby="methodologyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 rounded-4 shadow-lg" style="background: var(--wf-surface); color: var(--wf-ink);">
+        <div class="modal-header border-bottom" style="border-color: var(--wf-border) !important;">
+          <h5 class="modal-title fw-bold" id="methodologyModalLabel">
+            <i class="bi bi-cpu text-primary me-2"></i>Wees Fit Calibration Formulas
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body small">
+          <div class="mb-3">
+            <div class="fw-bold mb-1">1. Body Mass Index (BMI)</div>
+            <p class="text-muted mb-0">
+              Computed as <code class="font-mono-num">weight (kg) / [height (m)]²</code>. Categories follow standard WHO cutoffs: Underweight (&lt;18.5), Normal (18.5–24.9), Overweight (25.0–29.9), and Obese (≥30.0).
+            </p>
+          </div>
+          <div class="mb-3">
+            <div class="fw-bold mb-1">2. BMR & TDEE Calories (Mifflin-St Jeor)</div>
+            <p class="text-muted mb-0">
+              Resting metabolic rate uses <code class="font-mono-num">10×kg + 6.25×cm − 5×age + (+5 male / −161 female)</code>, multiplied by your selected weekly activity factor and adjusted by −400 kcal (Fat Loss), 0 kcal (Maintain), or +350 kcal (Muscle Gain).
+            </p>
+          </div>
+          <div>
+            <div class="fw-bold mb-1">3. Protein, Hydration & Split Selection</div>
+            <p class="text-muted mb-0">
+              Protein scales to <code class="font-mono-num">1.6–2.0 g/kg</code> depending on training goal, hydration defaults to <code class="font-mono-num">35 ml/kg</code> (minimum 2.0 L), and your split automatically matches your BMI and goal.
+            </p>
+          </div>
+        </div>
+        <div class="modal-footer border-top" style="border-color: var(--wf-border) !important;">
+          <button type="button" class="btn btn-primary rounded-pill px-4 fw-semibold" data-bs-dismiss="modal">Got It</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         1. DOM REFERENCES
+         ---------------------------------------------------------------------- */
+      const htmlEl = document.documentElement;
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+      const themeIcon = document.getElementById("themeIcon");
+
+      const form = document.getElementById("biometricForm");
+      const heightInput = document.getElementById("id_height_cm");
+      const weightInput = document.getElementById("id_weight_kg");
+      const ageInput = document.getElementById("id_age");
+      const sexSelect = document.getElementById("id_sex");
+      const activitySelect = document.getElementById("id_activity");
+      const goalSelect = document.getElementById("id_goal");
+
+      const heightSlider = document.getElementById("heightSlider");
+      const weightSlider = document.getElementById("weightSlider");
+
+      const unitMetricBtn = document.getElementById("unitMetricBtn");
+      const unitImperialBtn = document.getElementById("unitImperialBtn");
+      const metricInputsRow = document.getElementById("metricInputsRow");
+      const imperialInputsRow = document.getElementById("imperialInputsRow");
+      const impFeet = document.getElementById("impFeet");
+      const impInches = document.getElementById("impInches");
+      const impLbs = document.getElementById("impLbs");
+      const impCmBadge = document.getElementById("impCmBadge");
+      const impKgBadge = document.getElementById("impKgBadge");
+
+      const waistInput = document.getElementById("waistInput");
+      const whtrOutput = document.getElementById("whtrOutput");
+
+      const ACTIVITY_FACTORS = {
+        sedentary: 1.2,
+        light: 1.375,
+        moderate: 1.55,
+        active: 1.725
+      };
+
+      const GOAL_DELTAS = {
+        lose: -400,
+        maintain: 0,
+        gain: 350
+      };
+
+      /* ----------------------------------------------------------------------
+         2. THEME PERSISTENCE (LIGHT / DARK)
+         ---------------------------------------------------------------------- */
+      function applyTheme(theme) {
+        htmlEl.setAttribute("data-theme", theme);
+        themeIcon.className = theme === "dark" ? "bi bi-sun-fill" : "bi bi-moon-stars";
+        localStorage.setItem("weesfit_theme", theme);
+      }
+
+      const savedTheme = localStorage.getItem("weesfit_theme") || "light";
+      applyTheme(savedTheme);
+
+      themeToggleBtn.addEventListener("click", () => {
+        const next = htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+      });
+
+      /* ----------------------------------------------------------------------
+         3. UNIT CONVERSION HELPERS (METRIC <-> IMPERIAL)
+         ---------------------------------------------------------------------- */
+      function cmToFtIn(cm) {
+        const totalInches = cm / 2.54;
+        let ft = Math.floor(totalInches / 12);
+        let inches = Math.round((totalInches - ft * 12) * 10) / 10;
+        if (inches >= 12) {
+          ft += 1;
+          inches = 0;
+        }
+        return { ft, inches };
+      }
+
+      function syncImperialFromMetric() {
+        const cm = parseFloat(heightInput.value) || 175;
+        const kg = parseFloat(weightInput.value) || 72;
+        const { ft, inches } = cmToFtIn(cm);
+        const lbs = Math.round(kg * 2.20462262 * 10) / 10;
+
+        impFeet.value = ft;
+        impInches.value = inches;
+        impLbs.value = lbs;
+        impCmBadge.textContent = `${cm.toFixed(1)} cm`;
+        impKgBadge.textContent = `${kg.toFixed(1)} kg`;
+      }
+
+      function syncMetricFromImperial() {
+        const ft = parseFloat(impFeet.value) || 0;
+        const inches = parseFloat(impInches.value) || 0;
+        const lbs = parseFloat(impLbs.value) || 0;
+
+        const cm = Math.round((ft * 12 + inches) * 2.54 * 10) / 10;
+        const kg = Math.round((lbs / 2.20462262) * 10) / 10;
+
+        if (cm > 0) {
+          heightInput.value = cm;
+          heightSlider.value = Math.min(225, Math.max(120, cm));
+          impCmBadge.textContent = `${cm.toFixed(1)} cm`;
+        }
+        if (kg > 0) {
+          weightInput.value = kg;
+          weightSlider.value = Math.min(180, Math.max(35, kg));
+          impKgBadge.textContent = `${kg.toFixed(1)} kg`;
+        }
+        recalculateTelemetry();
+      }
+
+      unitMetricBtn.addEventListener("click", () => {
+        unitMetricBtn.classList.add("active");
+        unitImperialBtn.classList.remove("active");
+        metricInputsRow.classList.remove("d-none");
+        imperialInputsRow.classList.add("d-none");
+      });
+
+      unitImperialBtn.addEventListener("click", () => {
+        syncImperialFromMetric();
+        unitImperialBtn.classList.add("active");
+        unitMetricBtn.classList.remove("active");
+        imperialInputsRow.classList.remove("d-none");
+        metricInputsRow.classList.add("d-none");
+      });
+
+      impFeet.addEventListener("input", syncMetricFromImperial);
+      impInches.addEventListener("input", syncMetricFromImperial);
+      impLbs.addEventListener("input", syncMetricFromImperial);
+
+      /* ----------------------------------------------------------------------
+         4. SLIDERS & NUMERIC INPUT SYNC
+         ---------------------------------------------------------------------- */
+      heightInput.addEventListener("input", () => {
+        const v = parseFloat(heightInput.value);
+        if (!isNaN(v)) {
+          heightSlider.value = Math.min(225, Math.max(120, v));
+        }
+        recalculateTelemetry();
+      });
+
+      heightSlider.addEventListener("input", () => {
+        heightInput.value = heightSlider.value;
+        recalculateTelemetry();
+      });
+
+      weightInput.addEventListener("input", () => {
+        const v = parseFloat(weightInput.value);
+        if (!isNaN(v)) {
+          weightSlider.value = Math.min(180, Math.max(35, v));
+        }
+        recalculateTelemetry();
+      });
+
+      weightSlider.addEventListener("input", () => {
+        weightInput.value = weightSlider.value;
+        recalculateTelemetry();
+      });
+
+      ageInput.addEventListener("input", recalculateTelemetry);
+      waistInput.addEventListener("input", updateWaistRatio);
+
+      /* ----------------------------------------------------------------------
+         5. SEGMENTED CONTROLS & INTERACTIVE RADIO CARDS
+         ---------------------------------------------------------------------- */
+      document.querySelectorAll(".sex-option").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".sex-option").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          sexSelect.value = btn.dataset.sex;
+          recalculateTelemetry();
+        });
+      });
+
+      document.querySelectorAll("#activityCardsGroup .choice-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          document.querySelectorAll("#activityCardsGroup .choice-card").forEach((c) => c.classList.remove("active"));
+          card.classList.add("active");
+          activitySelect.value = card.dataset.activity;
+          document.getElementById("activityMultBadge").textContent = `× ${card.dataset.mult} TDEE`;
+          recalculateTelemetry();
+        });
+      });
+
+      document.querySelectorAll("#goalCardsGroup .choice-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          document.querySelectorAll("#goalCardsGroup .choice-card").forEach((c) => c.classList.remove("active"));
+          card.classList.add("active");
+          goalSelect.value = card.dataset.goal;
+          document.getElementById("goalDeltaBadge").textContent = `${card.dataset.delta} kcal / day`;
+          recalculateTelemetry();
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         6. QUICK ARCHETYPE PRESETS
+         ---------------------------------------------------------------------- */
+      const PRESETS = {
+        cut: { height: 175, weight: 84, age: 24, sex: "male", activity: "moderate", goal: "lose" },
+        recomp: { height: 175, weight: 72, age: 22, sex: "male", activity: "moderate", goal: "maintain" },
+        bulk: { height: 178, weight: 62, age: 21, sex: "male", activity: "active", goal: "gain" }
+      };
+
+      document.querySelectorAll(".preset-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const p = PRESETS[chip.dataset.preset];
+          if (!p) return;
+
+          heightInput.value = p.height;
+          heightSlider.value = p.height;
+          weightInput.value = p.weight;
+          weightSlider.value = p.weight;
+          ageInput.value = p.age;
+
+          sexSelect.value = p.sex;
+          document.querySelectorAll(".sex-option").forEach((b) => {
+            b.classList.toggle("active", b.dataset.sex === p.sex);
+          });
+
+          activitySelect.value = p.activity;
+          document.querySelectorAll("#activityCardsGroup .choice-card").forEach((c) => {
+            const isMatch = c.dataset.activity === p.activity;
+            c.classList.toggle("active", isMatch);
+            if (isMatch) {
+              document.getElementById("activityMultBadge").textContent = `× ${c.dataset.mult} TDEE`;
+            }
+          });
+
+          goalSelect.value = p.goal;
+          document.querySelectorAll("#goalCardsGroup .choice-card").forEach((c) => {
+            const isMatch = c.dataset.goal === p.goal;
+            c.classList.toggle("active", isMatch);
+            if (isMatch) {
+              document.getElementById("goalDeltaBadge").textContent = `${c.dataset.delta} kcal / day`;
+            }
+          });
+
+          syncImperialFromMetric();
+          recalculateTelemetry();
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         7. OPTIONAL WAIST-TO-HEIGHT RATIO (WHtR)
+         ---------------------------------------------------------------------- */
+      function updateWaistRatio() {
+        const cm = parseFloat(heightInput.value);
+        const waist = parseFloat(waistInput.value);
+        if (!cm || !waist || waist <= 0) {
+          whtrOutput.textContent = "Enter waist cm to check central adiposity";
+          whtrOutput.className = "fw-bold fs-6";
+          return;
+        }
+        const ratio = waist / cm;
+        if (ratio < 0.5) {
+          whtrOutput.textContent = `${ratio.toFixed(2)} — Optimal Lean Ratio (< 0.50)`;
+          whtrOutput.className = "fw-bold fs-6 text-success";
+        } else if (ratio < 0.58) {
+          whtrOutput.textContent = `${ratio.toFixed(2)} — Elevated Central Ratio (0.50–0.57)`;
+          whtrOutput.className = "fw-bold fs-6 text-warning";
+        } else {
+          whtrOutput.textContent = `${ratio.toFixed(2)} — High Risk Zone (≥ 0.58)`;
+          whtrOutput.className = "fw-bold fs-6 text-danger";
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         8. REAL-TIME TELEMETRY CALCULATION ENGINE (MIRRORS DJANGO VIEWS.PY)
+         ---------------------------------------------------------------------- */
+      function recalculateTelemetry() {
+        const heightCm = parseFloat(heightInput.value) || 175;
+        const weightKg = parseFloat(weightInput.value) || 72;
+        const age = parseInt(ageInput.value, 10) || 22;
+        const sex = sexSelect.value || "male";
+        const activity = activitySelect.value || "moderate";
+        const goal = goalSelect.value || "maintain";
+
+        // Conversion badges on metric cards
+        const { ft, inches } = cmToFtIn(heightCm);
+        document.getElementById("heightFtPreview").textContent = `${ft}' ${inches}"`;
+        document.getElementById("weightLbsPreview").textContent = `${(weightKg * 2.20462262).toFixed(1)} lbs`;
+
+        // BMI & Category
+        const heightM = Math.max(0.5, heightCm / 100.0);
+        const bmi = weightKg / (heightM * heightM);
+        const bmiRounded = Math.round(bmi * 10) / 10;
+
+        let category = "Normal";
+        let badgeBg = "rgba(16, 185, 129, 0.2)";
+        let badgeColor = "#34d399";
+
+        if (bmiRounded < 18.5) {
+          category = "Underweight";
+          badgeBg = "rgba(56, 189, 248, 0.22)";
+          badgeColor = "#38bdf8";
+        } else if (bmiRounded < 25.0) {
+          category = "Normal";
+          badgeBg = "rgba(16, 185, 129, 0.22)";
+          badgeColor = "#34d399";
+        } else if (bmiRounded < 30.0) {
+          category = "Overweight";
+          badgeBg = "rgba(245, 158, 11, 0.24)";
+          badgeColor = "#fbbf24";
+        } else {
+          category = "Obese";
+          badgeBg = "rgba(239, 68, 68, 0.24)";
+          badgeColor = "#f87171";
+        }
+
+        document.getElementById("liveBmiValue").textContent = bmiRounded.toFixed(1);
+        const badgeEl = document.getElementById("liveBmiBadge");
+        badgeEl.textContent = category;
+        badgeEl.style.background = badgeBg;
+        badgeEl.style.color = badgeColor;
+
+        // Spectrum marker position (clamped between BMI 14 and 36)
+        const clampedBmi = Math.min(36, Math.max(14, bmiRounded));
+        const pctPos = ((clampedBmi - 14) / (36 - 14)) * 100;
+        document.getElementById("liveBmiMarker").style.left = `${pctPos.toFixed(1)}%`;
+
+        // Healthy BMI weight band (18.5 - 24.9)
+        const minHealthy = (18.5 * heightM * heightM).toFixed(1);
+        const maxHealthy = (24.9 * heightM * heightM).toFixed(1);
+        document.getElementById("liveHealthyRange").textContent = `${minHealthy} – ${maxHealthy} kg`;
+
+        // Mifflin-St Jeor BMR & TDEE
+        const sexOffset = sex === "male" ? 5 : -161;
+        const bmr = 10 * weightKg + 6.25 * heightCm - 5 * age + sexOffset;
+        const tdee = bmr * (ACTIVITY_FACTORS[activity] || 1.55);
+        const targetCalories = Math.max(1200, Math.round(tdee + (GOAL_DELTAS[goal] || 0)));
+
+        document.getElementById("liveCalories").textContent = targetCalories.toLocaleString();
+        document.getElementById("liveBmrTdee").textContent = `BMR ${Math.round(bmr).toLocaleString()} · TDEE ${Math.round(tdee).toLocaleString()}`;
+
+        // Protein & Water
+        const proteinMult = goal === "gain" ? 2.0 : goal === "lose" ? 1.8 : 1.6;
+        const proteinG = Math.round(weightKg * proteinMult);
+        const waterL = Math.max(2.0, weightKg * 0.035);
+
+        document.getElementById("liveProtein").textContent = `${proteinG} g`;
+        document.getElementById("liveProteinRatio").textContent = `${proteinMult.toFixed(1)} g / kg body weight`;
+        document.getElementById("liveWater").textContent = `${waterL.toFixed(2)} L`;
+
+        // Macro Split Estimation (Protein 4 kcal/g, Fat 25% kcal @ 9 kcal/g, Carbs remainder @ 4 kcal/g)
+        const proteinKcal = proteinG * 4;
+        const fatKcal = Math.round(targetCalories * 0.25);
+        const fatG = Math.max(35, Math.round(fatKcal / 9));
+        const carbKcal = Math.max(0, targetCalories - proteinKcal - fatG * 9);
+        const carbG = Math.round(carbKcal / 4);
+
+        const pPct = Math.min(60, Math.round((proteinKcal / targetCalories) * 100));
+        const fPct = Math.min(40, Math.round(((fatG * 9) / targetCalories) * 100));
+        const cPct = Math.max(10, 100 - pPct - fPct);
+
+        document.getElementById("macroBarP").style.width = `${pPct}%`;
+        document.getElementById("macroBarC").style.width = `${cPct}%`;
+        document.getElementById("macroBarF").style.width = `${fPct}%`;
+        document.getElementById("macroPGrams").textContent = `${proteinG}g`;
+        document.getElementById("macroCGrams").textContent = `${carbG}g`;
+        document.getElementById("macroFGrams").textContent = `${fatG}g`;
+        document.getElementById("liveMacroKcal").textContent = `${targetCalories.toLocaleString()} kcal`;
+
+        // 6-Week Projection (5 weekly steps after Wk 1)
+        const weeklyStep = goal === "lose" ? -0.5 : goal === "gain" ? 0.3 : 0.0;
+        const wk6Weight = Math.max(35.0, weightKg + weeklyStep * 5);
+        document.getElementById("liveProjectedWeight").textContent = `${wk6Weight.toFixed(1)} kg`;
+
+        if (goal === "lose") {
+          document.getElementById("liveProjectedDelta").textContent = `−2.5 kg projected over 6 wks`;
+        } else if (goal === "gain") {
+          document.getElementById("liveProjectedDelta").textContent = `+1.5 kg lean gain over 6 wks`;
+        } else {
+          document.getElementById("liveProjectedDelta").textContent = `Steady recomp trajectory`;
+        }
+
+        // Matched Workout Split Preview (Mirrors _build_plan logic)
+        const splitNameEl = document.getElementById("liveSplitName");
+        const splitDescEl = document.getElementById("liveSplitDesc");
+        const splitFreqEl = document.getElementById("liveSplitFreq");
+
+        if (goal === "lose" || bmiRounded >= 27.5) {
+          splitNameEl.textContent = "3-Day Full Body + Conditioning";
+          splitFreqEl.textContent = "3 Days/Wk";
+          splitDescEl.textContent =
+            "Compound strength paired with metabolic conditioning finishers to maximize calorie expenditure and retain muscle.";
+        } else if (goal === "gain" || bmiRounded < 18.5) {
+          splitNameEl.textContent = "4-Day Upper / Lower Hypertrophy";
+          splitFreqEl.textContent = "4 Days/Wk";
+          splitDescEl.textContent =
+            "High-frequency upper and lower sessions focused on progressive overload and hypertrophy volume.";
+        } else {
+          splitNameEl.textContent = "Push / Pull / Legs (PPL)";
+          splitFreqEl.textContent = "3–6 Days/Wk";
+          splitDescEl.textContent =
+            "Dedicated pushing, pulling, and lower-body sessions engineered for balanced strength and body recomposition.";
+        }
+
+        updateWaistRatio();
+      }
+
+      /* ----------------------------------------------------------------------
+         9. CLIENT-SIDE VALIDATION BEFORE SUBMIT
+         ---------------------------------------------------------------------- */
+      form.addEventListener("submit", (e) => {
+        const h = parseFloat(heightInput.value);
+        const w = parseFloat(weightInput.value);
+        const a = parseInt(ageInput.value, 10);
+
+        const alertBox = document.getElementById("clientErrorAlert");
+        const alertText = document.getElementById("clientErrorText");
+        const heightCard = document.getElementById("heightCard");
+        const weightCard = document.getElementById("weightCard");
+        const ageCard = document.getElementById("ageCard");
+
+        heightCard.classList.remove("is-invalid");
+        weightCard.classList.remove("is-invalid");
+        ageCard.classList.remove("is-invalid");
+
+        if (isNaN(h) || h < 80 || h > 260) {
+          e.preventDefault();
+          heightCard.classList.add("is-invalid");
+          alertText.textContent = "Please enter a valid height between 80 cm and 260 cm.";
+          alertBox.classList.remove("d-none");
+          alertBox.classList.add("d-flex");
+          heightInput.focus();
+          return;
+        }
+
+        if (isNaN(w) || w < 25 || w > 300) {
+          e.preventDefault();
+          weightCard.classList.add("is-invalid");
+          alertText.textContent = "Please enter a valid weight between 25 kg and 300 kg.";
+          alertBox.classList.remove("d-none");
+          alertBox.classList.add("d-flex");
+          weightInput.focus();
+          return;
+        }
+
+        if (isNaN(a) || a < 10 || a > 100) {
+          e.preventDefault();
+          ageCard.classList.add("is-invalid");
+          alertText.textContent = "Please enter a valid age between 10 and 100 years.";
+          alertBox.classList.remove("d-none");
+          alertBox.classList.add("d-flex");
+          ageInput.focus();
+          return;
+        }
+
+        alertBox.classList.add("d-none");
+        alertBox.classList.remove("d-flex");
+      });
+
+      // Initial render
+      recalculateTelemetry();
+    })();
+  </script>
+</body>
+</html>

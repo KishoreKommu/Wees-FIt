@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wees Fit — Personalized Performance Dashboard</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & THEME SYSTEM
+       ========================================================================== */
+    :root {
+      --wf-primary: #4f46e5;
+      --wf-primary-hover: #4338ca;
+      --wf-primary-soft: rgba(79, 70, 229, 0.1);
+      --wf-secondary: #0ea5e9;
+      --wf-secondary-soft: rgba(14, 165, 233, 0.12);
+      --wf-emerald: #10b981;
+      --wf-emerald-soft: rgba(16, 185, 129, 0.12);
+      --wf-amber: #f59e0b;
+      --wf-amber-soft: rgba(245, 158, 11, 0.14);
+      --wf-rose: #ef4444;
+      --wf-rose-soft: rgba(239, 68, 68, 0.12);
+
+      --wf-bg: #f4f7fb;
+      --wf-surface: #ffffff;
+      --wf-surface-subtle: #f8fafc;
+      --wf-surface-elevated: #ffffff;
+      --wf-ink: #0f172a;
+      --wf-ink-secondary: #334155;
+      --wf-muted: #64748b;
+      --wf-border: rgba(15, 23, 42, 0.09);
+      --wf-border-strong: rgba(15, 23, 42, 0.16);
+      --wf-input-bg: #ffffff;
+
+      --wf-radius-xl: 28px;
+      --wf-radius-lg: 20px;
+      --wf-radius-md: 14px;
+      --wf-radius-sm: 10px;
+
+      --wf-shadow-sm: 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+      --wf-shadow-md: 0 16px 32px -8px rgba(15, 23, 42, 0.07), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+      --wf-transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="dark"] {
+      --wf-primary: #6366f1;
+      --wf-primary-hover: #818cf8;
+      --wf-primary-soft: rgba(99, 102, 241, 0.18);
+      --wf-secondary: #38bdf8;
+      --wf-secondary-soft: rgba(56, 189, 248, 0.16);
+      --wf-emerald: #34d399;
+      --wf-emerald-soft: rgba(52, 211, 153, 0.16);
+      --wf-amber: #fbbf24;
+      --wf-amber-soft: rgba(251, 191, 36, 0.16);
+      --wf-rose: #f87171;
+      --wf-rose-soft: rgba(248, 113, 113, 0.16);
+
+      --wf-bg: #070b14;
+      --wf-surface: #0f172a;
+      --wf-surface-subtle: #131d33;
+      --wf-surface-elevated: #162038;
+      --wf-ink: #f8fafc;
+      --wf-ink-secondary: #cbd5e1;
+      --wf-muted: #94a3b8;
+      --wf-border: rgba(148, 163, 184, 0.14);
+      --wf-border-strong: rgba(148, 163, 184, 0.24);
+      --wf-input-bg: #0b1222;
+
+      --wf-shadow-sm: 0 4px 12px -2px rgba(0, 0, 0, 0.35);
+      --wf-shadow-md: 0 18px 36px -8px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ==========================================================================
+       2. GLOBAL & LAYOUT FOUNDATION
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--wf-bg);
+      background-image:
+        radial-gradient(circle at 8% 6%, rgba(79, 70, 229, 0.11), transparent 36%),
+        radial-gradient(circle at 92% 10%, rgba(14, 165, 233, 0.1), transparent 38%),
+        radial-gradient(circle at 50% 96%, rgba(16, 185, 129, 0.07), transparent 40%);
+      color: var(--wf-ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       3. TOP COMMAND BAR & SUB-NAV
+       ========================================================================== */
+    .topbar {
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(255, 255, 255, 0.8);
+      border-bottom: 1px solid var(--wf-border);
+      position: sticky;
+      top: 0;
+      z-index: 1030;
+    }
+
+    [data-theme="dark"] .topbar {
+      background: rgba(15, 23, 42, 0.84);
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+    }
+
+    .brand-emblem {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+      box-shadow: 0 8px 18px -4px rgba(79, 70, 229, 0.45);
+    }
+
+    .brand-wordmark {
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: -0.6px;
+      background: linear-gradient(135deg, var(--wf-primary), var(--wf-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-jump {
+      color: var(--wf-ink-secondary);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.35rem 0.65rem;
+      border-radius: 8px;
+      transition: var(--wf-transition);
+    }
+
+    .nav-jump:hover {
+      color: var(--wf-primary);
+      background: var(--wf-primary-soft);
+    }
+
+    .icon-action-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--wf-border);
+      background: var(--wf-surface);
+      color: var(--wf-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--wf-transition);
+    }
+
+    .icon-action-btn:hover {
+      border-color: var(--wf-primary);
+      color: var(--wf-primary);
+      transform: translateY(-1px);
+    }
+
+    /* ==========================================================================
+       4. CARDS, KPI GRID & PANELS
+       ========================================================================== */
+    .dash-card {
+      background: var(--wf-surface);
+      border: 1px solid var(--wf-border);
+      border-radius: var(--wf-radius-lg);
+      box-shadow: var(--wf-shadow-sm);
+      transition: var(--wf-transition);
+    }
+
+    .dash-card:hover {
+      box-shadow: var(--wf-shadow-md);
+    }
+
+    .sub-panel {
+      background: var(--wf-surface-subtle);
+      border: 1px solid var(--wf-border);
+      border-radius: var(--wf-radius-md);
+      padding: 1rem 1.15rem;
+    }
+
+    .section-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--wf-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .kpi-card {
+      background: var(--wf-surface);
+      border: 1px solid var(--wf-border);
+      border-radius: var(--wf-radius-lg);
+      padding: 1.25rem 1.35rem;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      transition: var(--wf-transition);
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(79, 70, 229, 0.35);
+      box-shadow: var(--wf-shadow-md);
+    }
+
+    .kpi-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    /* ==========================================================================
+       5. MACRO & HABIT BARS + TIMER CONSOLE
+       ========================================================================== */
+    .macro-bar-track {
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: rgba(100, 116, 139, 0.16);
+      gap: 2px;
+    }
+
+    .macro-seg-p { background: #10b981; transition: width 0.25s ease; }
+    .macro-seg-c { background: #6366f1; transition: width 0.25s ease; }
+    .macro-seg-f { background: #f59e0b; transition: width 0.25s ease; }
+
+    .timer-console {
+      background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: var(--wf-radius-lg);
+      padding: 1.35rem;
+    }
+
+    /* ==========================================================================
+       6. WORKOUT SPLIT DAY CARDS & EXERCISE ITEMS
+       ========================================================================== */
+    .day-column-card {
+      background: var(--wf-surface-subtle);
+      border: 1.5px solid var(--wf-border);
+      border-radius: var(--wf-radius-lg);
+      padding: 1.25rem;
+      height: 100%;
+      transition: var(--wf-transition);
+    }
+
+    .day-column-card.focused-day {
+      border-color: var(--wf-primary);
+      box-shadow: 0 10px 24px -10px rgba(79, 70, 229, 0.35);
+    }
+
+    .ex-row {
+      background: var(--wf-surface);
+      border: 1px solid var(--wf-border);
+      border-radius: var(--wf-radius-sm);
+      padding: 0.65rem 0.75rem;
+      margin-bottom: 0.55rem;
+      transition: var(--wf-transition);
+    }
+
+    .ex-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .ex-row.done-item {
+      opacity: 0.58;
+      background: var(--wf-surface-subtle);
+    }
+
+    .ex-row.done-item .ex-title {
+      text-decoration: line-through;
+    }
+
+    .wf-input {
+      background-color: var(--wf-input-bg);
+      border: 1px solid var(--wf-border-strong);
+      color: var(--wf-ink);
+      border-radius: var(--wf-radius-sm);
+    }
+
+    .wf-input:focus {
+      background-color: var(--wf-input-bg);
+      color: var(--wf-ink);
+      border-color: var(--wf-primary);
+      box-shadow: 0 0 0 3px var(--wf-primary-soft);
+    }
+
+    /* ==========================================================================
+       7. BUTTONS & UTILS
+       ========================================================================== */
+    .btn-pill-dark {
+      background: var(--wf-ink);
+      color: var(--wf-surface);
+      border-radius: 999px;
+      font-weight: 600;
+      border: none;
+      transition: var(--wf-transition);
+    }
+
+    [data-theme="dark"] .btn-pill-dark {
+      background: var(--wf-primary);
+      color: #ffffff;
+    }
+
+    .btn-pill-dark:hover {
+      background: var(--wf-primary-hover);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .btn-pill-outline {
+      border: 1.5px solid var(--wf-border-strong);
+      background: transparent;
+      color: var(--wf-ink);
+      border-radius: 999px;
+      font-weight: 600;
+      transition: var(--wf-transition);
+    }
+
+    .btn-pill-outline:hover {
+      border-color: var(--wf-primary);
+      color: var(--wf-primary);
+      background: var(--wf-primary-soft);
+    }
+
+    .filter-chip {
+      border: 1px solid var(--wf-border);
+      background: var(--wf-surface-subtle);
+      color: var(--wf-ink-secondary);
+      border-radius: 999px;
+      padding: 0.35rem 0.85rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--wf-transition);
+    }
+
+    .filter-chip.active,
+    .filter-chip:hover {
+      background: var(--wf-primary);
+      border-color: var(--wf-primary);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       STICKY HEADER BAR
+       ======================================================================== -->
+  <header class="topbar py-2">
+    <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <a href="{% url 'dashboard' %}" class="brand-logo">
+        <span class="brand-emblem">W</span>
+        <div>
+          <span class="brand-wordmark d-block lh-1">WEES FIT</span>
+          <span class="text-muted" style="font-size: 0.68rem; font-weight: 600;">Personalized Performance Hub</span>
+        </div>
+      </a>
+
+      <nav class="d-none md-flex d-md-flex align-items-center gap-1" aria-label="Dashboard sections">
+        <a href="#overview" class="nav-jump">Overview</a>
+        <a href="#nutrition-log" class="nav-jump">Macros & Water</a>
+        <a href="#workout-split" class="nav-jump">Workout Split</a>
+        <a href="#progress-charts" class="nav-jump">Progress Charts</a>
+      </nav>
+
+      <div class="d-flex align-items-center gap-2">
+        <a href="{% url 'bmi_entry' %}" class="btn btn-pill-outline btn-sm px-3 py-1.5">
+          <i class="bi bi-sliders me-1"></i> Recalculate BMI
+        </a>
+        <a href="{% url 'reset_plan' %}" class="btn btn-pill-outline btn-sm px-3 py-1.5">
+          Reset
+        </a>
+        <button
+          type="button"
+          class="icon-action-btn"
+          id="themeToggleBtn"
+          title="Toggle Light / Dark theme"
+          aria-label="Toggle color theme"
+        >
+          <i class="bi bi-moon-stars" id="themeIcon"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="py-4 py-lg-5">
+    <div class="container">
+      <!-- ====================================================================
+           PROFILE SUMMARY BANNER
+           ==================================================================== -->
+      <section id="overview" class="mb-4">
+        <div class="dash-card p-4">
+          <div class="row g-3 align-items-center justify-content-between">
+            <div class="col-lg-8">
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span class="section-eyebrow">
+                  <i class="bi bi-person-badge"></i> Calibrated Athlete Profile
+                </span>
+                <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-1 fw-bold">
+                  Goal: {{ plan.goal|title }}
+                </span>
+                <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill px-3 py-1 fw-bold">
+                  Activity: {{ plan.activity|title }}
+                </span>
+              </div>
+              <h1 class="h3 fw-bold mb-1" style="letter-spacing: -0.6px;">
+                Personalized Performance Dashboard
+              </h1>
+              <p class="text-muted small mb-0 font-mono-num">
+                Height: <strong>{{ plan.height_cm }} cm</strong> ·
+                Baseline Weight: <strong>{{ plan.weight_kg }} kg</strong> ·
+                Age: <strong>{{ plan.age }} yrs</strong> ·
+                Sex: <strong>{{ plan.sex|title }}</strong> ·
+                Session Completion: <strong id="headerCompletionPct">0%</strong>
+              </p>
+            </div>
+
+            <div class="col-lg-4 text-lg-end">
+              <div class="d-inline-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-pill-dark btn-sm px-3 py-2" id="exportJsonBtn">
+                  <i class="bi bi-download me-1"></i> Export Plan JSON
+                </button>
+                <button type="button" class="btn btn-pill-outline btn-sm px-3 py-2" id="resetSessionLogsBtn">
+                  <i class="bi bi-arrow-counterclockwise me-1"></i> Clear Logs
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           4 CORE TELEMETRY KPI CARDS
+           ==================================================================== -->
+      <section class="mb-4" aria-label="Core biometric and nutrition targets">
+        <div class="row g-3">
+          <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="text-muted small fw-semibold">Calculated BMI</span>
+                <span class="kpi-icon" style="background: var(--wf-primary-soft); color: var(--wf-primary);">
+                  <i class="bi bi-speedometer2"></i>
+                </span>
+              </div>
+              <div class="fs-2 fw-bold font-mono-num mb-1" id="currentBmiDisplay">{{ plan.bmi }}</div>
+              <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-2.5 py-1 fw-semibold">
+                {{ plan.bmi_category }}
+              </span>
+            </div>
+          </div>
+
+          <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="text-muted small fw-semibold">Daily Calorie Target</span>
+                <span class="kpi-icon" style="background: var(--wf-secondary-soft); color: var(--wf-secondary);">
+                  <i class="bi bi-fire"></i>
+                </span>
+              </div>
+              <div class="fs-2 fw-bold font-mono-num text-primary mb-1">
+                {{ plan.calories }} <span class="fs-6 fw-semibold">kcal</span>
+              </div>
+              <div class="small text-muted">Goal: {{ plan.goal|title }}</div>
+            </div>
+          </div>
+
+          <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="text-muted small fw-semibold">Daily Protein Target</span>
+                <span class="kpi-icon" style="background: var(--wf-emerald-soft); color: var(--wf-emerald);">
+                  <i class="bi bi-egg-fried"></i>
+                </span>
+              </div>
+              <div class="fs-2 fw-bold font-mono-num text-success mb-1">
+                {{ plan.protein_g }} <span class="fs-6 fw-semibold">g</span>
+              </div>
+              <div class="small text-muted">Muscle & recovery target</div>
+            </div>
+          </div>
+
+          <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="text-muted small fw-semibold">Daily Water Target</span>
+                <span class="kpi-icon" style="background: rgba(14, 165, 233, 0.14); color: #0284c7;">
+                  <i class="bi bi-droplet-fill"></i>
+                </span>
+              </div>
+              <div class="fs-2 fw-bold font-mono-num text-info mb-1">
+                {{ plan.water_l }} <span class="fs-6 fw-semibold">L</span>
+              </div>
+              <div class="small text-muted">Hydration baseline</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           NUTRITION, HYDRATION & REST TIMER ROW
+           ==================================================================== -->
+      <section id="nutrition-log" class="mb-4">
+        <div class="row g-4">
+          <!-- Protein & Calorie Tracker -->
+          <div class="col-lg-4">
+            <div class="dash-card p-4 h-100 d-flex flex-column justify-content-between">
+              <div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h2 class="h6 fw-bold mb-0">
+                    <i class="bi bi-egg-fried text-success me-1"></i> Protein Progress
+                  </h2>
+                  <span class="fw-bold font-mono-num" id="protein-text">0 / {{ plan.protein_g }} g</span>
+                </div>
+                <div class="progress rounded-pill mb-3" style="height: 11px;">
+                  <div class="progress-bar bg-success" id="protein-bar" style="width: 0%;"></div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                  <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3 protein-btn" data-add="20">+20 g</button>
+                  <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3 protein-btn" data-add="35">+35 g</button>
+                  <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3 protein-btn" data-add="50">+50 g</button>
+                  <button type="button" class="btn btn-sm btn-light border rounded-pill px-2.5 ms-auto" id="protein-reset">Reset</button>
+                </div>
+              </div>
+
+              <!-- Daily Macro Breakdown -->
+              <div class="sub-panel">
+                <div class="d-flex justify-content-between align-items-center small mb-1.5">
+                  <span class="fw-bold">Estimated Macro Split</span>
+                  <span class="font-mono-num text-muted">{{ plan.calories }} kcal</span>
+                </div>
+                <div class="macro-bar-track mb-2">
+                  <div class="macro-seg-p" id="dashMacroP" style="width: 24%;"></div>
+                  <div class="macro-seg-c" id="dashMacroC" style="width: 51%;"></div>
+                  <div class="macro-seg-f" id="dashMacroF" style="width: 25%;"></div>
+                </div>
+                <div class="d-flex justify-content-between small font-mono-num">
+                  <span>P: <strong id="dashMacroPGrams">{{ plan.protein_g }}g</strong></span>
+                  <span>C: <strong id="dashMacroCGrams">—</strong></span>
+                  <span>F: <strong id="dashMacroFGrams">—</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hydration Tracker -->
+          <div class="col-lg-4">
+            <div class="dash-card p-4 h-100 d-flex flex-column justify-content-between">
+              <div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h2 class="h6 fw-bold mb-0">
+                    <i class="bi bi-droplet-fill text-info me-1"></i> Hydration Progress
+                  </h2>
+                  <span class="fw-bold font-mono-num" id="water-text">0.00 / {{ plan.water_l }} L</span>
+                </div>
+                <div class="progress rounded-pill mb-3" style="height: 11px;">
+                  <div class="progress-bar bg-info" id="water-bar" style="width: 0%;"></div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                  <button type="button" class="btn btn-sm btn-outline-info rounded-pill px-3 water-btn" data-add="0.25">+0.25 L</button>
+                  <button type="button" class="btn btn-sm btn-outline-info rounded-pill px-3 water-btn" data-add="0.50">+0.50 L</button>
+                  <button type="button" class="btn btn-sm btn-light border rounded-pill px-2.5 ms-auto" id="water-reset">Reset</button>
+                </div>
+              </div>
+
+              <!-- Quick Calorie Meal Logger -->
+              <div class="sub-panel">
+                <div class="d-flex justify-content-between align-items-center small mb-1.5">
+                  <span class="fw-bold">Logged Calories Today</span>
+                  <span class="font-mono-num fw-bold text-primary" id="kcalLoggedLabel">0 / {{ plan.calories }} kcal</span>
+                </div>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn btn-xs btn-sm btn-outline-primary rounded-pill px-2.5 kcal-add" data-kcal="300">+300</button>
+                  <button type="button" class="btn btn-xs btn-sm btn-outline-primary rounded-pill px-2.5 kcal-add" data-kcal="500">+500</button>
+                  <button type="button" class="btn btn-xs btn-sm btn-outline-primary rounded-pill px-2.5 kcal-add" data-kcal="700">+700</button>
+                  <button type="button" class="btn btn-xs btn-sm btn-light border rounded-pill px-2 ms-auto" id="kcalResetBtn">Clear</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rest Interval Timer -->
+          <div class="col-lg-4">
+            <div class="timer-console h-100 d-flex flex-column justify-content-between">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="small text-uppercase fw-bold text-info">
+                  <i class="bi bi-stopwatch me-1"></i> Set Rest Timer
+                </span>
+                <span class="badge bg-white bg-opacity-10 text-light font-mono-num" id="timerStatusBadge">Ready</span>
+              </div>
+
+              <div class="text-center my-3">
+                <div class="display-4 fw-bold font-mono-num" id="restTimerDisplay">01:30</div>
+                <div class="small text-white-50">Keep rest intervals consistent between sets</div>
+              </div>
+
+              <div>
+                <div class="d-flex justify-content-center gap-2 mb-3">
+                  <button type="button" class="btn btn-sm btn-info fw-bold rounded-pill px-4" id="restStartBtn">Start</button>
+                  <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-3" id="restResetBtn">Reset</button>
+                </div>
+                <div class="d-flex justify-content-center gap-2">
+                  <button type="button" class="btn btn-sm btn-outline-secondary text-light border-secondary rounded-pill rest-preset" data-sec="60">60s</button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary text-light border-secondary rounded-pill rest-preset" data-sec="90">90s</button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary text-light border-secondary rounded-pill rest-preset" data-sec="150">2m 30s</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           PERSONALIZED WORKOUT SPLIT & SESSION CHECKLIST
+           ==================================================================== -->
+      <section id="workout-split" class="mb-4">
+        <div class="dash-card p-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+            <div>
+              <span class="section-eyebrow mb-1">
+                <i class="bi bi-calendar2-check"></i> Matched Training Split
+              </span>
+              <h2 class="h5 fw-bold mb-0">{{ plan.split.name }}</h2>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2 font-mono-num" id="workout-done-count">
+                0 exercises checked
+              </span>
+              <button type="button" class="btn btn-sm btn-pill-outline px-3" id="uncheckAllExercisesBtn">
+                Uncheck All
+              </button>
+            </div>
+          </div>
+
+          <!-- Day Filter Chips -->
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-4" id="dayFilterBar">
+            <button type="button" class="filter-chip active" data-day-filter="all">All Days</button>
+            {% for block in plan.split.days %}
+            <button type="button" class="filter-chip" data-day-filter="{{ forloop.counter0 }}">
+              {{ block.day }}
+            </button>
+            {% endfor %}
+          </div>
+
+          <!-- Workout Day Columns -->
+          <div class="row g-3" id="splitDaysGrid">
+            {% for block in plan.split.days %}
+            <div class="col-md-6 col-lg-4 split-day-col" data-day-index="{{ forloop.counter0 }}">
+              <div class="day-column-card" id="dayCard-{{ forloop.counter0 }}">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h3 class="h6 fw-bold mb-0">{{ block.day }}</h3>
+                  <span class="badge bg-secondary bg-opacity-10 text-secondary font-mono-num day-progress-badge" data-day-index="{{ forloop.counter0 }}">
+                    0/{{ block.exercises|length }}
+                  </span>
+                </div>
+
+                <div class="day-exercise-list" data-day-index="{{ forloop.counter0 }}">
+                  {% for ex in block.exercises %}
+                  <div class="ex-row d-flex justify-content-between align-items-center" data-ex-key="day{{ forloop.parentloop.counter0 }}_ex{{ forloop.counter0 }}">
+                    <label class="d-flex align-items-center gap-2 mb-0 flex-grow-1" style="cursor: pointer;">
+                      <input
+                        type="checkbox"
+                        class="form-check-input ex-toggle mt-0"
+                        data-ex-key="day{{ forloop.parentloop.counter0 }}_ex{{ forloop.counter0 }}"
+                      />
+                      <div>
+                        <span class="ex-title fw-semibold small d-block">{{ ex.name }}</span>
+                        {% if ex.rpe %}
+                        <span class="text-muted" style="font-size: 0.7rem;">Target RPE: {{ ex.rpe }}</span>
+                        {% endif %}
+                      </div>
+                    </label>
+                    <span class="badge bg-light text-dark border ms-2 font-mono-num">{{ ex.sets }}</span>
+                  </div>
+                  {% endfor %}
+                </div>
+
+                <!-- Add Custom Exercise to This Day -->
+                <form class="mt-3 pt-2 border-top add-custom-ex-form" data-day-index="{{ forloop.counter0 }}">
+                  <div class="input-group input-group-sm">
+                    <input
+                      type="text"
+                      class="form-control wf-input custom-ex-name"
+                      placeholder="Add exercise..."
+                      required
+                    />
+                    <input
+                      type="text"
+                      class="form-control wf-input custom-ex-sets"
+                      placeholder="3×12"
+                      style="max-width: 78px;"
+                      value="3 × 10–12"
+                      required
+                    />
+                    <button type="submit" class="btn btn-primary" title="Add exercise">
+                      <i class="bi bi-plus-lg"></i>
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           PROGRESS CHARTS & ACTUAL WEIGH-IN LOGGER
+           ==================================================================== -->
+      <section id="progress-charts">
+        <div class="row g-4">
+          <!-- Weigh-In Logger & Series Switcher -->
+          <div class="col-12">
+            <div class="dash-card p-4">
+              <div class="row g-3 align-items-center justify-content-between">
+                <div class="col-lg-5">
+                  <span class="section-eyebrow mb-1">
+                    <i class="bi bi-graph-up"></i> Body Composition Telemetry
+                  </span>
+                  <h2 class="h5 fw-bold mb-1">6-Week Weight & BMI Progress Charts</h2>
+                  <p class="text-muted small mb-0">
+                    Compare your plan trajectory against real logged weigh-ins.
+                  </p>
+                </div>
+
+                <div class="col-lg-7">
+                  <form id="weighInForm" class="row g-2 align-items-center justify-content-lg-end">
+                    <div class="col-auto">
+                      <div class="btn-group btn-group-sm" role="group" aria-label="Chart series mode">
+                        <button type="button" class="btn btn-primary active" id="modeProjectedBtn">Projected Plan</button>
+                        <button type="button" class="btn btn-outline-primary" id="modeActualBtn">Actual Logs (<span id="actualLogCount">0</span>)</button>
+                      </div>
+                    </div>
+                    <div class="col-auto">
+                      <input
+                        type="number"
+                        step="0.1"
+                        min="25"
+                        max="300"
+                        id="logWeightInput"
+                        class="form-control form-control-sm wf-input font-mono-num"
+                        style="width: 115px;"
+                        placeholder="Weight kg"
+                        value="{{ plan.weight_kg }}"
+                      />
+                    </div>
+                    <div class="col-auto">
+                      <button type="submit" class="btn btn-sm btn-pill-dark px-3 py-1.5">
+                        <i class="bi bi-plus-circle me-1"></i> Log Weight
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="dash-card p-4">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h6 fw-bold mb-0">Weight Curve (kg)</h3>
+                <span class="badge bg-primary bg-opacity-10 text-primary font-mono-num" id="weightSeriesBadge">Projected</span>
+              </div>
+              <canvas id="weightChart" height="195"></canvas>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="dash-card p-4">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h6 fw-bold mb-0">BMI Curve</h3>
+                <span class="badge bg-info bg-opacity-10 text-info font-mono-num" id="bmiSeriesBadge">Projected</span>
+              </div>
+              <canvas id="bmiChart" height="195"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  {{ plan.chart_labels|json_script:"plan-labels" }}
+  {{ plan.chart_weights|json_script:"plan-weights" }}
+  {{ plan.chart_bmis|json_script:"plan-bmis" }}
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* --------------------------------------------------------------------
+         1. THEME TOGGLE (LIGHT / DARK)
+         -------------------------------------------------------------------- */
+      const htmlEl = document.documentElement;
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+      const themeIcon = document.getElementById("themeIcon");
+
+      function applyTheme(theme) {
+        htmlEl.setAttribute("data-theme", theme);
+        themeIcon.className = theme === "dark" ? "bi bi-sun-fill" : "bi bi-moon-stars";
+        localStorage.setItem("weesfit_theme", theme);
+      }
+
+      applyTheme(localStorage.getItem("weesfit_theme") || "light");
+
+      themeToggleBtn.addEventListener("click", () => {
+        const next = htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+      });
+
+      /* --------------------------------------------------------------------
+         2. PROFILE-SCOPED STORAGE KEYS
+         -------------------------------------------------------------------- */
+      const profileScope = `{{ plan.height_cm }}_{{ plan.weight_kg }}_{{ plan.goal }}`;
+      const storageKey = (name) => `weesfit_dash_${profileScope}_${name}`;
+
+      const proteinGoal = {{ plan.protein_g|default:120 }};
+      const waterGoal = {{ plan.water_l|default:2.5 }};
+      const calorieGoal = {{ plan.calories|default:2200 }};
+      const heightM = Math.max(0.5, ({{ plan.height_cm|default:175 }}) / 100.0);
+
+      let proteinCurrent = parseInt(localStorage.getItem(storageKey("protein")) || "0", 10);
+      let waterCurrent = parseFloat(localStorage.getItem(storageKey("water")) || "0");
+      let kcalCurrent = parseInt(localStorage.getItem(storageKey("kcal")) || "0", 10);
+      let checkedExercises = JSON.parse(localStorage.getItem(storageKey("checked_ex")) || "{}");
+      let customExercisesByDay = JSON.parse(localStorage.getItem(storageKey("custom_ex")) || "{}");
+      let actualLogs = JSON.parse(localStorage.getItem(storageKey("actual_logs")) || "[]");
+      let chartMode = "projected";
+
+      /* --------------------------------------------------------------------
+         3. MACRO SPLIT CALCULATION
+         -------------------------------------------------------------------- */
+      (function renderMacroSplit() {
+        const pKcal = proteinGoal * 4;
+        const fGrams = Math.max(35, Math.round((calorieGoal * 0.25) / 9));
+        const fKcal = fGrams * 9;
+        const cGrams = Math.max(0, Math.round((calorieGoal - pKcal - fKcal) / 4));
+
+        const pPct = Math.min(60, Math.round((pKcal / Math.max(1, calorieGoal)) * 100));
+        const fPct = Math.min(40, Math.round((fKcal / Math.max(1, calorieGoal)) * 100));
+        const cPct = Math.max(10, 100 - pPct - fPct);
+
+        document.getElementById("dashMacroP").style.width = `${pPct}%`;
+        document.getElementById("dashMacroC").style.width = `${cPct}%`;
+        document.getElementById("dashMacroF").style.width = `${fPct}%`;
+        document.getElementById("dashMacroPGrams").textContent = `${proteinGoal}g`;
+        document.getElementById("dashMacroCGrams").textContent = `${cGrams}g`;
+        document.getElementById("dashMacroFGrams").textContent = `${fGrams}g`;
+      })();
+
+      /* --------------------------------------------------------------------
+         4. PROTEIN, HYDRATION & CALORIE TRACKERS
+         -------------------------------------------------------------------- */
+      function refreshProtein() {
+        const pct = Math.min(100, Math.round((proteinCurrent / Math.max(1, proteinGoal)) * 100));
+        document.getElementById("protein-text").textContent = `${proteinCurrent} / ${proteinGoal} g`;
+        document.getElementById("protein-bar").style.width = `${pct}%`;
+        localStorage.setItem(storageKey("protein"), String(proteinCurrent));
+      }
+
+      function refreshWater() {
+        const pct = Math.min(100, Math.round((waterCurrent / Math.max(0.1, waterGoal)) * 100));
+        document.getElementById("water-text").textContent = `${waterCurrent.toFixed(2)} / ${waterGoal.toFixed(2)} L`;
+        document.getElementById("water-bar").style.width = `${pct}%`;
+        localStorage.setItem(storageKey("water"), String(waterCurrent));
+      }
+
+      function refreshKcal() {
+        document.getElementById("kcalLoggedLabel").textContent = `${kcalCurrent.toLocaleString()} / ${calorieGoal.toLocaleString()} kcal`;
+        localStorage.setItem(storageKey("kcal"), String(kcalCurrent));
+      }
+
+      document.querySelectorAll(".protein-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          proteinCurrent += parseInt(btn.dataset.add, 10);
+          refreshProtein();
+        });
+      });
+
+      document.getElementById("protein-reset").addEventListener("click", () => {
+        proteinCurrent = 0;
+        refreshProtein();
+      });
+
+      document.querySelectorAll(".water-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          waterCurrent += parseFloat(btn.dataset.add);
+          refreshWater();
+        });
+      });
+
+      document.getElementById("water-reset").addEventListener("click", () => {
+        waterCurrent = 0;
+        refreshWater();
+      });
+
+      document.querySelectorAll(".kcal-add").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          kcalCurrent += parseInt(btn.dataset.kcal, 10);
+          refreshKcal();
+        });
+      });
+
+      document.getElementById("kcalResetBtn").addEventListener("click", () => {
+        kcalCurrent = 0;
+        refreshKcal();
+      });
+
+      refreshProtein();
+      refreshWater();
+      refreshKcal();
+
+      /* --------------------------------------------------------------------
+         5. REST INTERVAL TIMER
+         -------------------------------------------------------------------- */
+      let restSec = 90;
+      let restTimerId = null;
+      const restDisplay = document.getElementById("restTimerDisplay");
+      const restStartBtn = document.getElementById("restStartBtn");
+      const restStatusBadge = document.getElementById("timerStatusBadge");
+
+      function formatClock(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, "0");
+        const s = String(sec % 60).padStart(2, "0");
+        return `${m}:${s}`;
+      }
+
+      function paintTimer() {
+        restDisplay.textContent = formatClock(restSec);
+      }
+
+      function haltTimer() {
+        clearInterval(restTimerId);
+        restTimerId = null;
+        restStartBtn.textContent = "Start";
+        restStatusBadge.textContent = "Paused";
+      }
+
+      restStartBtn.addEventListener("click", () => {
+        if (restTimerId) {
+          haltTimer();
+        } else {
+          if (restSec <= 0) restSec = 90;
+          restStartBtn.textContent = "Pause";
+          restStatusBadge.textContent = "Running";
+          restTimerId = setInterval(() => {
+            restSec -= 1;
+            if (restSec <= 0) {
+              restSec = 0;
+              clearInterval(restTimerId);
+              restTimerId = null;
+              restStartBtn.textContent = "Start";
+              restStatusBadge.textContent = "Complete";
+              restDisplay.textContent = "00:00";
+            } else {
+              paintTimer();
+            }
+          }, 1000);
+        }
+      });
+
+      document.getElementById("restResetBtn").addEventListener("click", () => {
+        clearInterval(restTimerId);
+        restTimerId = null;
+        restSec = 90;
+        restStartBtn.textContent = "Start";
+        restStatusBadge.textContent = "Ready";
+        paintTimer();
+      });
+
+      document.querySelectorAll(".rest-preset").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          clearInterval(restTimerId);
+          restTimerId = null;
+          restSec = parseInt(btn.dataset.sec, 10);
+          restStartBtn.textContent = "Start";
+          restStatusBadge.textContent = "Ready";
+          paintTimer();
+        });
+      });
+
+      paintTimer();
+
+      /* --------------------------------------------------------------------
+         6. WORKOUT SPLIT CHECKLIST, CUSTOM EXERCISES & DAY FILTER
+         -------------------------------------------------------------------- */
+      function appendCustomExerciseRow(dayIdx, key, name, sets) {
+        const listEl = document.querySelector(`.day-exercise-list[data-day-index="${dayIdx}"]`);
+        if (!listEl) return;
+
+        const row = document.createElement("div");
+        row.className = "ex-row d-flex justify-content-between align-items-center";
+        row.dataset.exKey = key;
+
+        const label = document.createElement("label");
+        label.className = "d-flex align-items-center gap-2 mb-0 flex-grow-1";
+        label.style.cursor = "pointer";
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.className = "form-check-input ex-toggle mt-0";
+        cb.dataset.exKey = key;
+        cb.checked = !!checkedExercises[key];
+
+        const titleSpan = document.createElement("span");
+        titleSpan.className = "ex-title fw-semibold small";
+        titleSpan.textContent = name;
+
+        const badge = document.createElement("span");
+        badge.className = "badge bg-light text-dark border ms-2 font-mono-num";
+        badge.textContent = sets;
+
+        label.appendChild(cb);
+        label.appendChild(titleSpan);
+        row.appendChild(label);
+        row.appendChild(badge);
+        listEl.appendChild(row);
+      }
+
+      // Restore custom exercises on load
+      Object.keys(customExercisesByDay).forEach((dayIdx) => {
+        const items = customExercisesByDay[dayIdx] || [];
+        items.forEach((item) => {
+          appendCustomExerciseRow(dayIdx, item.key, item.name, item.sets);
+        });
+      });
+
+      function syncExerciseStates() {
+        const allRows = document.querySelectorAll(".ex-row");
+        let totalChecked = 0;
+
+        allRows.forEach((row) => {
+          const key = row.dataset.exKey;
+          const cb = row.querySelector(".ex-toggle");
+          const isDone = !!checkedExercises[key];
+          if (cb) cb.checked = isDone;
+          row.classList.toggle("done-item", isDone);
+          if (isDone) totalChecked++;
+        });
+
+        // Per-day counters
+        document.querySelectorAll(".day-exercise-list").forEach((listEl) => {
+          const dIdx = listEl.dataset.dayIndex;
+          const rowsInDay = listEl.querySelectorAll(".ex-row");
+          let doneInDay = 0;
+          rowsInDay.forEach((r) => {
+            if (r.classList.contains("done-item")) doneInDay++;
+          });
+          const badge = document.querySelector(`.day-progress-badge[data-day-index="${dIdx}"]`);
+          if (badge) badge.textContent = `${doneInDay}/${rowsInDay.length}`;
+        });
+
+        const totalCount = allRows.length;
+        const pct = totalCount > 0 ? Math.round((totalChecked / totalCount) * 100) : 0;
+        document.getElementById("workout-done-count").textContent = `${totalChecked} / ${totalCount} exercises checked`;
+        document.getElementById("headerCompletionPct").textContent = `${pct}%`;
+        localStorage.setItem(storageKey("checked_ex"), JSON.stringify(checkedExercises));
+      }
+
+      document.getElementById("splitDaysGrid").addEventListener("change", (e) => {
+        if (e.target.classList.contains("ex-toggle")) {
+          const key = e.target.dataset.exKey;
+          checkedExercises[key] = e.target.checked;
+          syncExerciseStates();
+        }
+      });
+
+      document.querySelectorAll(".add-custom-ex-form").forEach((formEl) => {
+        formEl.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const dayIdx = formEl.dataset.dayIndex;
+          const nameInput = formEl.querySelector(".custom-ex-name");
+          const setsInput = formEl.querySelector(".custom-ex-sets");
+          const name = nameInput.value.trim();
+          const sets = setsInput.value.trim() || "3 × 10–12";
+          if (!name) return;
+
+          const key = `day${dayIdx}_custom_${Date.now()}`;
+          if (!customExercisesByDay[dayIdx]) customExercisesByDay[dayIdx] = [];
+          customExercisesByDay[dayIdx].push({ key, name, sets });
+          localStorage.setItem(storageKey("custom_ex"), JSON.stringify(customExercisesByDay));
+
+          appendCustomExerciseRow(dayIdx, key, name, sets);
+          nameInput.value = "";
+          syncExerciseStates();
+        });
+      });
+
+      document.getElementById("uncheckAllExercisesBtn").addEventListener("click", () => {
+        checkedExercises = {};
+        syncExerciseStates();
+      });
+
+      document.querySelectorAll("#dayFilterBar .filter-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          document.querySelectorAll("#dayFilterBar .filter-chip").forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          const filterVal = chip.dataset.dayFilter;
+
+          document.querySelectorAll(".split-day-col").forEach((col) => {
+            const card = col.querySelector(".day-column-card");
+            if (filterVal === "all") {
+              col.classList.remove("d-none");
+              card.classList.remove("focused-day");
+            } else if (col.dataset.dayIndex === filterVal) {
+              col.classList.remove("d-none");
+              card.classList.add("focused-day");
+            } else {
+              col.classList.add("d-none");
+              card.classList.remove("focused-day");
+            }
+          });
+        });
+      });
+
+      syncExerciseStates();
+
+      /* --------------------------------------------------------------------
+         7. PROGRESS CHARTS (PROJECTED VS. LOGGED WEIGH-INS)
+         -------------------------------------------------------------------- */
+      const projLabels = JSON.parse(document.getElementById("plan-labels").textContent);
+      const projWeights = JSON.parse(document.getElementById("plan-weights").textContent);
+      const projBmis = JSON.parse(document.getElementById("plan-bmis").textContent);
+
+      const weightChart = new Chart(document.getElementById("weightChart"), {
+        type: "line",
+        data: {
+          labels: projLabels,
+          datasets: [{
+            label: "Weight (kg)",
+            data: projWeights,
+            borderColor: "#6366f1",
+            backgroundColor: "rgba(99, 102, 241, 0.14)",
+            fill: true,
+            tension: 0.35,
+            pointRadius: 4
+          }]
+        },
+        options: { responsive: true }
+      });
+
+      const bmiChart = new Chart(document.getElementById("bmiChart"), {
+        type: "line",
+        data: {
+          labels: projLabels,
+          datasets: [{
+            label: "BMI",
+            data: projBmis,
+            borderColor: "#0ea5e9",
+            backgroundColor: "rgba(14, 165, 233, 0.14)",
+            fill: true,
+            tension: 0.35,
+            pointRadius: 4
+          }]
+        },
+        options: { responsive: true }
+      });
+
+      function refreshCharts() {
+        document.getElementById("actualLogCount").textContent = String(actualLogs.length);
+        const modeProjBtn = document.getElementById("modeProjectedBtn");
+        const modeActBtn = document.getElementById("modeActualBtn");
+
+        if (chartMode === "actual" && actualLogs.length > 0) {
+          modeActBtn.className = "btn btn-primary";
+          modeProjBtn.className = "btn btn-outline-primary";
+          document.getElementById("weightSeriesBadge").textContent = "Actual Logged";
+          document.getElementById("bmiSeriesBadge").textContent = "Actual Logged";
+
+          weightChart.data.labels = actualLogs.map((item) => item.label);
+          weightChart.data.datasets[0].data = actualLogs.map((item) => item.weight);
+
+          bmiChart.data.labels = actualLogs.map((item) => item.label);
+          bmiChart.data.datasets[0].data = actualLogs.map((item) => item.bmi);
+        } else {
+          modeProjBtn.className = "btn btn-primary";
+          modeActBtn.className = "btn btn-outline-primary";
+          document.getElementById("weightSeriesBadge").textContent = "Projected";
+          document.getElementById("bmiSeriesBadge").textContent = "Projected";
+
+          weightChart.data.labels = projLabels;
+          weightChart.data.datasets[0].data = projWeights;
+
+          bmiChart.data.labels = projLabels;
+          bmiChart.data.datasets[0].data = projBmis;
+        }
+
+        weightChart.update();
+        bmiChart.update();
+      }
+
+      document.getElementById("modeProjectedBtn").addEventListener("click", () => {
+        chartMode = "projected";
+        refreshCharts();
+      });
+
+      document.getElementById("modeActualBtn").addEventListener("click", () => {
+        if (actualLogs.length === 0) return;
+        chartMode = "actual";
+        refreshCharts();
+      });
+
+      document.getElementById("weighInForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const wInput = document.getElementById("logWeightInput");
+        const wVal = parseFloat(wInput.value);
+        if (isNaN(wVal) || wVal < 25 || wVal > 300) return;
+
+        const bmiVal = Math.round((wVal / (heightM * heightM)) * 10) / 10;
+        const idx = actualLogs.length + 1;
+        actualLogs.push({
+          label: `Log ${idx}`,
+          weight: Math.round(wVal * 10) / 10,
+          bmi: bmiVal
+        });
+        localStorage.setItem(storageKey("actual_logs"), JSON.stringify(actualLogs));
+        document.getElementById("currentBmiDisplay").textContent = bmiVal.toFixed(1);
+        chartMode = "actual";
+        refreshCharts();
+      });
+
+      refreshCharts();
+
+      /* --------------------------------------------------------------------
+         8. EXPORT SNAPSHOT & CLEAR LOCAL LOGS
+         -------------------------------------------------------------------- */
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        const snapshot = {
+          exported_at: new Date().toISOString(),
+          profile: {
+            height_cm: {{ plan.height_cm }},
+            weight_kg: {{ plan.weight_kg }},
+            age: {{ plan.age }},
+            sex: "{{ plan.sex }}",
+            activity: "{{ plan.activity }}",
+            goal: "{{ plan.goal }}",
+            bmi: {{ plan.bmi }},
+            calories: {{ plan.calories }},
+            protein_g: {{ plan.protein_g }},
+            water_l: {{ plan.water_l }}
+          },
+          daily_logs: {
+            protein_g: proteinCurrent,
+            water_l: waterCurrent,
+            calories_kcal: kcalCurrent,
+            checked_exercises: checkedExercises,
+            custom_exercises: customExercisesByDay,
+            actual_weigh_ins: actualLogs
+          }
+        };
+
+        const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "weesfit-dashboard-snapshot.json";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("resetSessionLogsBtn").addEventListener("click", () => {
+        proteinCurrent = 0;
+        waterCurrent = 0;
+        kcalCurrent = 0;
+        checkedExercises = {};
+        customExercisesByDay = {};
+        actualLogs = [];
+        chartMode = "projected";
+
+        ["protein", "water", "kcal", "checked_ex", "custom_ex", "actual_logs"].forEach((k) => {
+          localStorage.removeItem(storageKey(k));
+        });
+
+        // Remove rendered custom exercise rows
+        document.querySelectorAll('.ex-row[data-ex-key*="_custom_"]').forEach((el) => el.remove());
+
+        refreshProtein();
+        refreshWater();
+        refreshKcal();
+        syncExerciseStates();
+        refreshCharts();
+      });
+    })();
+  </script>
+</body>
+</html>
